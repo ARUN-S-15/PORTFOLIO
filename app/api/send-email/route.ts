@@ -17,8 +17,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const name = body.name.trim()
+    const email = body.email.trim()
+    const message = body.message.trim()
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(body.email.trim())) {
+    if (!emailRegex.test(email)) {
       return NextResponse.json(
         { error: 'Please provide a valid email address.' },
         { status: 400 }
@@ -26,51 +30,81 @@ export async function POST(request: NextRequest) {
     }
 
     const resendApiKey = process.env.RESEND_API_KEY?.trim()
+    const web3FormsKey = process.env.WEB3FORMS_ACCESS_KEY?.trim()
 
-    if (!resendApiKey) {
-      return NextResponse.json(
-        {
-          configured: false,
-          code: 'EMAIL_SERVICE_UNCONFIGURED',
-          error:
-            'Automated contact delivery is not configured in this environment. You can send your message directly via email.',
+    if (resendApiKey) {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${resendApiKey}`,
         },
-        { status: 503 }
-      )
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>',
+          to: 'arunsubramaniyan323@gmail.com',
+          reply_to: email,
+          subject: `New Portfolio Contact from ${name}`,
+          html: `
+            <h2>New Contact Form Submission</h2>
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+            <p><strong>Message:</strong></p>
+            <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
+          `,
+        }),
+      })
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('Resend API error:', errorText)
+        return NextResponse.json(
+          { error: 'Failed to send email via Resend. Please use Gmail or direct email below.' },
+          { status: 502 }
+        )
+      }
+
+      const data = await response.json()
+      return NextResponse.json({ success: true, id: data.id }, { status: 200 })
     }
 
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${resendApiKey}`,
+    if (web3FormsKey) {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: web3FormsKey,
+          name,
+          email,
+          subject: `New Portfolio Contact from ${name}`,
+          message,
+          from_name: 'Arun S Portfolio',
+        }),
+      })
+
+      const data = await response.json()
+      if (!response.ok || !data?.success) {
+        console.error('Web3Forms API error:', data)
+        return NextResponse.json(
+          { error: 'Failed to send email via Web3Forms. Please use Gmail or direct email below.' },
+          { status: 502 }
+        )
+      }
+
+      return NextResponse.json({ success: true }, { status: 200 })
+    }
+
+    return NextResponse.json(
+      {
+        configured: false,
+        code: 'EMAIL_SERVICE_UNCONFIGURED',
+        error:
+          'Automated server email delivery is not configured yet (missing RESEND_API_KEY or WEB3FORMS_ACCESS_KEY). You can send your pre-filled message right now via Gmail or your email app.',
       },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>',
-        to: 'arunsubramaniyan323@gmail.com',
-        reply_to: body.email.trim(),
-        subject: `New Portfolio Contact from ${body.name.trim()}`,
-        html: `
-          <h2>New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${escapeHtml(body.name.trim())}</p>
-          <p><strong>Email:</strong> ${escapeHtml(body.email.trim())}</p>
-          <p><strong>Message:</strong></p>
-          <p>${escapeHtml(body.message.trim()).replace(/\n/g, '<br>')}</p>
-        `,
-      }),
-    })
-
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('Resend API error:', errorText)
-      return NextResponse.json(
-        { error: 'Failed to send email. Please try reaching out directly via email.' },
-        { status: 502 }
-      )
-    }
-
-    const data = await response.json()
-    return NextResponse.json({ success: true, id: data.id }, { status: 200 })
+      { status: 503 }
+    )
   } catch (error) {
     console.error('Email send error:', error)
     return NextResponse.json(

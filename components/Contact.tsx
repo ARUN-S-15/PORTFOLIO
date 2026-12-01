@@ -68,6 +68,14 @@ export default function Contact() {
     return `mailto:${SITE_CONFIG.email}?subject=${subject}&body=${body}`
   }
 
+  const buildGmailHref = () => {
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${form.name.trim() || 'Visitor'}`)
+    const body = encodeURIComponent(
+      `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
+    )
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.email)}&su=${subject}&body=${body}`
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) return
@@ -296,10 +304,22 @@ export default function Contact() {
                       <LuCircleAlert />
                       <span>{feedback}</span>
                     </div>
-                    <a href={buildMailtoHref()} className={styles.mailtoFallback}>
-                      <LuMail />
-                      <span>Open Pre-filled Email in Mail App</span>
-                    </a>
+                    <div className={styles.fallbackActions}>
+                      <a
+                        href={buildGmailHref()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.mailtoFallback}
+                      >
+                        <LuMail />
+                        <span>Send via Gmail (Browser)</span>
+                        <LuArrowUpRight />
+                      </a>
+                      <a href={buildMailtoHref()} className={styles.mailtoSecondary}>
+                        <LuMail />
+                        <span>Open Default Mail App</span>
+                      </a>
+                    </div>
                   </div>
                 )}
               </form>
