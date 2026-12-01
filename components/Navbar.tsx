@@ -1,135 +1,164 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { FaSun, FaMoon } from 'react-icons/fa'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { FaGithub } from 'react-icons/fa'
+import { LuFileText, LuMenu, LuX } from 'react-icons/lu'
+import { SITE_CONFIG } from '@/data/portfolio'
 import styles from './Navbar.module.css'
 
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'skills', label: 'Skills', href: '#skills' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
+]
+
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('home')
   const [scrolled, setScrolled] = useState(false)
-  const [darkMode, setDarkMode] = useState(true)
-  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number }>>([])
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24)
+
+      const scrollPos = window.scrollY + 140
+      let current = 'home'
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id)
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.id
+        }
+      }
+      setActiveSection(current)
     }
 
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark')
-      document.documentElement.classList.remove('light')
-    } else {
-      document.documentElement.classList.add('light')
-      document.documentElement.classList.remove('dark')
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false)
     }
-  }, [darkMode])
-
-  const handleThemeToggle = () => {
-    setDarkMode(!darkMode)
-    setMobileOpen(false)
-    
-    // Create particles on toggle
-    const newParticles = Array.from({ length: 12 }, (_, i) => ({
-      id: Date.now() + i,
-      x: Math.cos((i / 12) * Math.PI * 2) * 50,
-      y: Math.sin((i / 12) * Math.PI * 2) * 50,
-    }))
-    setParticles(newParticles)
-    
-    setTimeout(() => setParticles([]), 1000)
-  }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   return (
-    <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
-      <div className={styles.container}>
-        <Link href="/" className={styles.logo}>
-          Portfolio<span>.</span>
-        </Link>
-        <div className={styles.navLinks}>
-          <div className={styles.desktopLinks}>
-            <a href="#about" data-cursor="ABOUT">About</a>
-            <a href="#skills" data-cursor="SKILLS">Skills</a>
-            <a href="#projects" data-cursor="WORK">Projects</a>
-            <a href="#contact" data-cursor="CONTACT">Contact</a>
-          </div>
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
+      <div className={`container ${styles.inner}`}>
+        <a href="#home" className={styles.brand} aria-label="Arun S Home">
+          <span className={styles.brandMark}>AS</span>
+          <span className={styles.brandText}>
+            <strong>{SITE_CONFIG.name}</strong>
+            <span>AI / ML Engineer</span>
+          </span>
+        </a>
 
-          <div className={styles.actions}>
-            <motion.button 
-              className={styles.themeToggle}
-              onClick={handleThemeToggle}
-              aria-label="Toggle theme"
-              data-cursor={darkMode ? "LIGHT" : "DARK"}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9, rotate: 180 }}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={darkMode ? 'dark' : 'light'}
-                  initial={{ rotate: -180, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 180, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
+        <nav className={styles.desktopNav} aria-label="Primary navigation">
+          <div className={styles.navPill}>
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
                 >
-                  {darkMode ? <FaSun /> : <FaMoon />}
-                </motion.div>
-              </AnimatePresence>
-              <AnimatePresence>
-                {particles.map((particle) => (
-                  <motion.div
-                    key={particle.id}
-                    className={styles.particle}
-                    initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-                    animate={{
-                      x: particle.x,
-                      y: particle.y,
-                      opacity: 0,
-                      scale: 0,
-                    }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.8 }}
-                  />
-                ))}
-              </AnimatePresence>
-            </motion.button>
-
-            <button
-              className={styles.hamburger}
-              aria-label="Toggle menu"
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen(!mobileOpen)}
-            >
-              <span className={styles.hamburgerBar} />
-              <span className={styles.hamburgerBar} />
-              <span className={styles.hamburgerBar} />
-            </button>
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeNavPill"
+                      className={styles.activeIndicator}
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className={styles.navLabel}>{item.label}</span>
+                </a>
+              )
+            })}
           </div>
-        </div>
+        </nav>
 
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              className={styles.mobileMenu}
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMobileOpen(false)}
-            >
-              <a href="#about" data-cursor="ABOUT">About</a>
-              <a href="#skills" data-cursor="SKILLS">Skills</a>
-              <a href="#projects" data-cursor="WORK">Projects</a>
-              <a href="#contact" data-cursor="CONTACT">Contact</a>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div className={styles.actions}>
+          <a
+            href={SITE_CONFIG.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.iconBtn}
+            aria-label="GitHub Profile"
+            title="GitHub (@ARUN-S-15)"
+          >
+            <FaGithub />
+          </a>
+
+          <a href="#resume" className={styles.resumeCta}>
+            <LuFileText />
+            <span>My Resume</span>
+          </a>
+
+          <button
+            type="button"
+            className={styles.mobileToggle}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <LuX /> : <LuMenu />}
+          </button>
+        </div>
       </div>
-    </nav>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            className={styles.mobileDrawer}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <nav className={styles.mobileNav} aria-label="Mobile navigation">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`${styles.mobileLink} ${
+                    activeSection === item.id ? styles.mobileLinkActive : ''
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <div className={styles.mobileDivider} />
+              <div className={styles.mobileActions}>
+                <a
+                  href="#resume"
+                  onClick={() => setMobileOpen(false)}
+                  className={styles.mobileResumeBtn}
+                >
+                  <LuFileText />
+                  <span>My Resume</span>
+                </a>
+                <a
+                  href={SITE_CONFIG.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.mobileGithubBtn}
+                >
+                  <FaGithub />
+                  <span>GitHub</span>
+                </a>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   )
 }

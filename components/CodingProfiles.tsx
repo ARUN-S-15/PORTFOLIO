@@ -2,88 +2,105 @@
 
 import { motion } from 'framer-motion'
 import { FaGithub } from 'react-icons/fa'
-import { SiLeetcode, SiHackerrank, SiCodechef, SiCodeforces } from 'react-icons/si'
+import { SiLeetcode } from 'react-icons/si'
+import { LuArrowUpRight, LuCode, LuGitCommitHorizontal } from 'react-icons/lu'
+import { SITE_CONFIG } from '@/data/portfolio'
 import styles from './CodingProfiles.module.css'
-
-const profiles = [
-  {
-    platform: 'LeetCode',
-    username: 'arun-s-15',
-    stats: '150+ Problems Solved',
-    icon: <SiLeetcode />,
-    link: '#',
-    color: '#FFA116'
-  },
-  {
-    platform: 'GitHub',
-    username: 'ARUN-S-15',
-    stats: '10+ Repositories',
-    icon: <FaGithub />,
-    link: 'https://github.com/ARUN-S-15',
-    color: '#fff'
-  },
-  {
-    platform: 'HackerRank',
-    username: 'arun_s_15',
-    stats: 'Problem Solving',
-    icon: <SiHackerrank />,
-    link: '#',
-    color: '#00EA64'
-  },
-  {
-    platform: 'CodeChef',
-    username: 'arun_s_15',
-    stats: 'Competitive Coding',
-    icon: <SiCodechef />,
-    link: '#',
-    color: '#5B4638'
-  },
-  {
-    platform: 'Codeforces',
-    username: 'arun_s_15',
-    stats: 'Competitive Programming',
-    icon: <SiCodeforces />,
-    link: '#',
-    color: '#1F8ACB'
-  }
-]
 
 export default function CodingProfiles() {
   return (
-    <section className={styles.profiles}>
-      <div className={styles.container}>
+    <section id="coding" className={styles.section}>
+      <div className="container">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          className="section-header"
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.5 }}
         >
-          <h2 className={styles.sectionTitle}>Coding Profiles</h2>
-          <div className={styles.titleUnderline}></div>
-          <p className={styles.subtitle}>Find me on various competitive coding platforms</p>
+          <span className="section-eyebrow">05 / Problem Solving &amp; Code</span>
+          <h2 className="section-title">Algorithmic Thinking &amp; Open Source</h2>
+          <p className="section-subtitle">
+            Consistent practice in Data Structures &amp; Algorithms alongside shipping real AI systems on GitHub.
+          </p>
         </motion.div>
-        
+
         <div className={styles.grid}>
-          {profiles.map((profile, index) => (
-            <motion.a
-              key={index}
-              href={profile.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className={styles.card}
-            >
-              <div className={styles.iconWrapper} style={{ color: profile.color }}>
-                {profile.icon}
+          <motion.a
+            href={SITE_CONFIG.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.card}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45 }}
+          >
+            <div className={styles.cardHeader}>
+              <div className={styles.platform}>
+                <span className={`${styles.iconBox} ${styles.githubIcon}`}>
+                  <FaGithub />
+                </span>
+                <div>
+                  <h3 className={styles.platformName}>GitHub</h3>
+                  <span className={styles.handle}>@{SITE_CONFIG.githubUsername}</span>
+                </div>
               </div>
-              <h3>{profile.platform}</h3>
-              <p className={styles.username}>@{profile.username}</p>
-              <p className={styles.stats}>{profile.stats}</p>
-            </motion.a>
-          ))}
+              <span className={styles.arrow}>
+                <LuArrowUpRight />
+              </span>
+            </div>
+
+            <p className={styles.cardDesc}>
+              Home to my AI Engineering repositories — RAG pipelines, YOLOv8 object detection &amp; counting, AI developer tooling, and FastAPI backends.
+            </p>
+
+            <div className={styles.tagRow}>
+              <span className={styles.tag}>
+                <LuGitCommitHorizontal />
+                <span>AI &amp; Full-Stack Repositories</span>
+              </span>
+              <span className={styles.tag}>Python · FastAPI · PyTorch</span>
+            </div>
+          </motion.a>
+
+          <motion.a
+            href={SITE_CONFIG.leetcodeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.card}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+          >
+            <div className={styles.cardHeader}>
+              <div className={styles.platform}>
+                <span className={`${styles.iconBox} ${styles.leetcodeIcon}`}>
+                  <SiLeetcode />
+                </span>
+                <div>
+                  <h3 className={styles.platformName}>LeetCode</h3>
+                  <span className={styles.handle}>@{SITE_CONFIG.leetcodeUsername}</span>
+                </div>
+              </div>
+              <span className={styles.arrow}>
+                <LuArrowUpRight />
+              </span>
+            </div>
+
+            <p className={styles.cardDesc}>
+              Sharpening algorithmic problem-solving, recursion, graph traversal, dynamic programming, and time-space optimization in Python &amp; C.
+            </p>
+
+            <div className={styles.tagRow}>
+              <span className={styles.tag}>
+                <LuCode />
+                <span>DSA &amp; Algorithmic Consistency</span>
+              </span>
+              <span className={styles.tag}>Arrays · Trees · Graphs · DP</span>
+            </div>
+          </motion.a>
         </div>
       </div>
     </section>

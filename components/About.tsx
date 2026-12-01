@@ -1,107 +1,145 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import Image from 'next/image'
-import Resume from './Resume'
+import { motion } from 'framer-motion'
+import {
+  LuGraduationCap,
+  LuBuilding2,
+  LuCalendar,
+  LuAward,
+  LuMapPin,
+  LuGitBranch,
+  LuExternalLink,
+  LuLayers,
+  LuShieldCheck,
+  LuServer,
+} from 'react-icons/lu'
+import { ABOUT_DATA } from '@/data/portfolio'
 import styles from './About.module.css'
+
+const INFO_ICONS = [
+  LuGraduationCap,
+  LuBuilding2,
+  LuCalendar,
+  LuAward,
+  LuMapPin,
+  LuGitBranch,
+]
+
+const PRINCIPLE_ICONS = [LuLayers, LuShieldCheck, LuServer]
 
 export default function About() {
   return (
     <section id="about" className={styles.about}>
-      <div className={styles.container}>
+      <div className="container">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          className="section-header"
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.5 }}
         >
-          <h2 className={styles.sectionTitle}>About Me</h2>
-          <div className={styles.titleUnderline}></div>
+          <span className="section-eyebrow">01 / Profile</span>
+          <h2 className="section-title">Engineering Intelligence End-to-End</h2>
+          <p className="section-subtitle">
+            Academic rigor in Artificial Intelligence paired with practical software systems engineering.
+          </p>
         </motion.div>
-        
-        <div className={styles.contentGrid}>
-          {/* Left Side - Photo */}
+
+        <div className={styles.layout}>
+          {/* Left Column: Portrait + Engineering Principles */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-            className={styles.imageSection}
+            className={styles.leftCol}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.55 }}
           >
-            <div className={styles.imageWrapper}>
-              <motion.div 
-                className={styles.imageContainer}
-                whileHover={{ scale: 1.02 }}
-                transition={{ duration: 0.3 }}
-              >
+            <div className={styles.portraitCard}>
+              <div className={styles.portraitFrame}>
                 <Image
                   src="/profile.png"
-                  alt="Arun S"
-                  width={380}
-                  height={380}
-                  className={styles.profileImage}
-                  priority
+                  alt="Arun S — AI Engineer and Machine Learning Developer"
+                  width={420}
+                  height={440}
+                  className={styles.portraitImg}
                 />
-                <div className={styles.imageGlow}></div>
-              </motion.div>
-              
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-                viewport={{ once: true }}
-                className={styles.resumeButtons}
-              >
-                <Resume />
-              </motion.div>
+                <div className={styles.portraitOverlay} />
+                <div className={styles.portraitMeta}>
+                  <span className={styles.portraitTag}>B.Tech AI &amp; Data Science</span>
+                  <span className={styles.portraitSub}>Class of 2027 · India</span>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.principles}>
+              {ABOUT_DATA.principles.map((item, idx) => {
+                const Icon = PRINCIPLE_ICONS[idx] ?? LuLayers
+                return (
+                  <div key={item.title} className={styles.principleCard}>
+                    <div className={styles.principleIcon}>
+                      <Icon />
+                    </div>
+                    <div>
+                      <h3 className={styles.principleTitle}>{item.title}</h3>
+                      <p className={styles.principleDetail}>{item.detail}</p>
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           </motion.div>
 
-          {/* Right Side - Description */}
+          {/* Right Column: Story + Professional Info Panel */}
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            viewport={{ once: true }}
-            className={styles.textContent}
+            className={styles.rightCol}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.55, delay: 0.1 }}
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              viewport={{ once: true }}
-              className={styles.shortIntro}
-            >
-              <h3 className={styles.introTitle}>Hi, I'm Arun S 👋</h3>
-              <p className={styles.intro}>
-                Turning ideas into code and data into intelligence — passionate about building <span className={styles.nameHighlight}>AI-powered solutions</span> that make a difference.
-              </p>
-            </motion.div>
+            <div className={styles.storyCard}>
+              <div className={styles.storyLabel}>ENGINEERING NARRATIVE</div>
+              {ABOUT_DATA.paragraphs.map((paragraph, i) => (
+                <p key={i} className={styles.storyParagraph}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className={styles.description}
-            >
-              <h3 className={styles.aboutTitle}>About Me</h3>
-              <p>
-                I'm an aspiring <strong>AI engineer</strong> who loves exploring how data, algorithms, and code come together 
-                to create intelligent systems. From solving algorithmic challenges to building machine learning 
-                projects, I enjoy every step of the problem-solving journey.
-              </p>
-              <p>
-                I'm constantly experimenting, learning, and improving my skills in <strong>Python</strong>, <strong>machine learning</strong>, 
-                and <strong>software development</strong>. As a passionate problem solver, I love tackling complex challenges 
-                with creative solutions. I'm a quick learner who's always exploring new technologies and frameworks, 
-                and I believe in the power of collaboration to build amazing products together.
-              </p>
-              <p>
-                My goal is to build smart, efficient, and impactful solutions while growing as a developer in the 
-                ever-evolving tech world.
-              </p>
-            </motion.div>
+            <div className={styles.infoPanel}>
+              <div className={styles.infoHeader}>
+                <span>ACADEMIC &amp; PROFILE METADATA</span>
+                <span className={styles.infoStatus}>VERIFIED</span>
+              </div>
+
+              <div className={styles.infoGrid}>
+                {ABOUT_DATA.infoPanel.map((item, idx) => {
+                  const Icon = INFO_ICONS[idx] ?? LuAward
+                  return (
+                    <div key={item.label} className={styles.infoItem}>
+                      <div className={styles.infoKey}>
+                        <Icon className={styles.infoIcon} />
+                        <span>{item.label}</span>
+                      </div>
+                      {item.href ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.infoLink}
+                        >
+                          <span>{item.value}</span>
+                          <LuExternalLink />
+                        </a>
+                      ) : (
+                        <div className={styles.infoVal}>{item.value}</div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>

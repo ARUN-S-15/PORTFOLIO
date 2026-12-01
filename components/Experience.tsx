@@ -1,109 +1,118 @@
 'use client'
 
+import { ReactNode, useState } from 'react'
 import { motion } from 'framer-motion'
-import { FaBriefcase, FaCode } from 'react-icons/fa'
+import {
+  LuBriefcase,
+  LuTrophy,
+  LuFileText,
+  LuAward,
+  LuGraduationCap,
+} from 'react-icons/lu'
+import { CREDENTIALS, CredentialItem } from '@/data/portfolio'
 import styles from './Experience.module.css'
 
-const experiences = [
-  {
-    role: 'AWS Cloud Intern',
-    company: 'Real-world Deployments',
-    period: 'Recent',
-    type: 'Internship',
-    description: 'Hands-on experience with AWS Cloud services, focusing on real-world deployments, infrastructure management, and cloud-based solutions.',
-    achievements: [
-      'Worked on AWS cloud deployments',
-      'Gained practical experience with cloud infrastructure',
-      'Implemented scalable cloud solutions'
-    ],
-    icon: <FaBriefcase />
-  },
-  {
-    role: 'Python Developer Intern',
-    company: 'CodSoft',
-    period: 'Recent',
-    type: 'Internship',
-    description: 'Completed multiple Python projects demonstrating programming fundamentals and problem-solving capabilities.',
-    achievements: [
-      'Developed calculator application',
-      'Created password generator with customization',
-      'Built interactive games',
-      'Enhanced Python programming skills'
-    ],
-    icon: <FaCode />
-  }
+type FilterType = 'all' | CredentialItem['category']
+
+const FILTERS: Array<{ id: FilterType; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'internship', label: 'Internships' },
+  { id: 'hackathon', label: 'Hackathons' },
+  { id: 'publication', label: 'Publication' },
+  { id: 'certification', label: 'Certifications' },
+  { id: 'education', label: 'Education' },
 ]
 
-const selfProjects = [
-  'Built full-stack web applications',
-  'Developed AI/ML projects with real-world applications',
-  'Created production-ready systems',
-  'Published research paper on online compiler',
-  'Participated in hackathons and coding competitions'
-]
+const ICON_MAP: Record<CredentialItem['category'], ReactNode> = {
+  internship: <LuBriefcase />,
+  hackathon: <LuTrophy />,
+  publication: <LuFileText />,
+  certification: <LuAward />,
+  education: <LuGraduationCap />,
+}
 
 export default function Experience() {
+  const [filter, setFilter] = useState<FilterType>('all')
+
+  const visibleItems =
+    filter === 'all'
+      ? CREDENTIALS
+      : CREDENTIALS.filter((item) => item.category === filter)
+
   return (
     <section id="experience" className={styles.experience}>
-      <div className={styles.container}>
+      <div className="container">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          className="section-header"
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.5 }}
         >
-          <h2 className={styles.sectionTitle}>Experience & Practice</h2>
-          <div className={styles.titleUnderline}></div>
+          <span className="section-eyebrow">04 / Experience &amp; Credentials</span>
+          <h2 className="section-title">Internships, Publications &amp; Milestones</h2>
+          <p className="section-subtitle">
+            Verified hands-on internships, hackathon builds, published work, certifications, and academic milestones.
+          </p>
         </motion.div>
-        
-        <div className={styles.timeline}>
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.2 }}
-              viewport={{ once: true }}
-              className={styles.experienceCard}
+
+        <div className={styles.filterBar} role="tablist" aria-label="Filter credentials">
+          {FILTERS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={filter === tab.id}
+              onClick={() => setFilter(tab.id)}
+              className={`${styles.filterBtn} ${filter === tab.id ? styles.filterBtnActive : ''}`}
             >
-              <div className={styles.iconWrapper}>
-                {exp.icon}
-              </div>
-              <div className={styles.content}>
-                <div className={styles.header}>
-                  <h3>{exp.role}</h3>
-                  <span className={styles.type}>{exp.type}</span>
-                </div>
-                <p className={styles.company}>{exp.company}</p>
-                <p className={styles.period}>{exp.period}</p>
-                <p className={styles.description}>{exp.description}</p>
-                <ul className={styles.achievements}>
-                  {exp.achievements.map((achievement, i) => (
-                    <li key={i}>{achievement}</li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
+              {tab.label}
+            </button>
           ))}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          viewport={{ once: true }}
-          className={styles.selfPractice}
-        >
-          <h3>Hands-on Practice & Self Projects</h3>
-          <div className={styles.practiceGrid}>
-            {selfProjects.map((project, index) => (
-              <div key={index} className={styles.practiceItem}>
-                <span className={styles.checkmark}>✓</span>
-                <span>{project}</span>
+        <div className={styles.timeline}>
+          <div className={styles.rail} aria-hidden="true" />
+          {visibleItems.map((item, idx) => (
+            <motion.article
+              key={item.id}
+              className={styles.row}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: 0.4, delay: idx * 0.04 }}
+            >
+              <div className={`${styles.node} ${styles[`cat_${item.category}`]}`} aria-hidden="true">
+                {ICON_MAP[item.category]}
               </div>
-            ))}
-          </div>
-        </motion.div>
+
+              <div className={styles.card}>
+                <div className={styles.cardTop}>
+                  <div>
+                    <span className={`${styles.typeTag} ${styles[`tag_${item.category}`]}`}>
+                      {item.typeLabel}
+                    </span>
+                    <h3 className={styles.title}>{item.title}</h3>
+                    <p className={styles.org}>{item.organization}</p>
+                  </div>
+                  <span className={styles.period}>{item.period}</span>
+                </div>
+
+                <p className={styles.summary}>{item.summary}</p>
+
+                {item.highlights && item.highlights.length > 0 && (
+                  <div className={styles.highlights}>
+                    {item.highlights.map((hl) => (
+                      <span key={hl} className={styles.highlightBadge}>
+                        {hl}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.article>
+          ))}
+        </div>
       </div>
     </section>
   )

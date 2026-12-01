@@ -1,81 +1,50 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import styles from './PageLoader.module.css'
 
 export default function PageLoader() {
-  const [isLoading, setIsLoading] = useState(true)
+  const prefersReducedMotion = useReducedMotion()
+  const [visible, setVisible] = useState(true)
 
   useEffect(() => {
-    // Simulate loading
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 2000)
-
+    if (prefersReducedMotion) {
+      setVisible(false)
+      return
+    }
+    const timer = setTimeout(() => setVisible(false), 550)
     return () => clearTimeout(timer)
-  }, [])
+  }, [prefersReducedMotion])
 
   return (
     <AnimatePresence>
-      {isLoading && (
+      {visible && (
         <motion.div
           className={styles.loader}
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
+          exit={{ opacity: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
+          aria-hidden="true"
         >
           <motion.div
-            className={styles.logoContainer}
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 1.5, opacity: 0 }}
-            transition={{ duration: 0.8 }}
+            className={styles.center}
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.04 }}
+            transition={{ duration: 0.25 }}
           >
-            <motion.div
-              className={styles.logo}
-              animate={{
-                rotate: [0, 360],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: 'linear',
-              }}
-            >
-              <span className={styles.logoText}>AS</span>
-            </motion.div>
+            <div className={styles.mark}>
+              <span>AS</span>
+            </div>
+            <div className={styles.track}>
+              <motion.div
+                className={styles.fill}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </div>
           </motion.div>
-
-          <motion.div
-            className={styles.progressBar}
-            initial={{ width: 0 }}
-            animate={{ width: '100%' }}
-            transition={{ duration: 1.8, ease: 'easeInOut' }}
-          />
-
-          <motion.p
-            className={styles.loadingText}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            Loading Portfolio...
-          </motion.p>
-
-          {/* Curtain effect */}
-          <motion.div
-            className={styles.curtainLeft}
-            initial={{ x: 0 }}
-            exit={{ x: '-100%' }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          />
-          <motion.div
-            className={styles.curtainRight}
-            initial={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          />
         </motion.div>
       )}
     </AnimatePresence>

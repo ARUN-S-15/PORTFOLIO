@@ -1,222 +1,217 @@
 'use client'
 
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { FaGithub, FaExternalLinkAlt, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
-import { useRef, useState, MouseEvent } from 'react'
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { FaGithub } from 'react-icons/fa'
+import {
+  LuArrowRight,
+  LuChevronDown,
+  LuExternalLink,
+  LuLayers,
+  LuCheck,
+  LuFolderGit2,
+} from 'react-icons/lu'
+import { PROJECTS, ProjectItem } from '@/data/portfolio'
 import styles from './Projects.module.css'
 
-const projects = [
-  {
-    title: 'CODEX - Online Compiler & IDE',
-    description: 'A professional-grade web-based IDE with multi-language compiler, AI-powered code assistance (explain, debug, optimize), practice problems, and project management. Features include real-time execution for Python, Java, C++, JavaScript, and more.',
-    technologies: ['Python', 'Flask', 'JavaScript', 'Google Gemini AI', 'Judge0 API', 'MySQL'],
-    github: 'https://github.com/ARUN-S-15/CODE-X',
-    demo: '#',
-    publication: 'Published in HBRP Publication, Docket Number: 108641',
-    favicon: '🚀'
-  },
-  {
-    title: 'KrishiMitra - AI Farming Dashboard',
-    description: 'Comprehensive AI-powered farming management platform for Kerala farmers. Features include multilingual support (Malayalam/English), weather forecasts, crop management, AI chatbot, equipment rental, government schemes, and community features.',
-    technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'FastAPI', 'Groq AI'],
-    github: 'https://github.com/ARUN-S-15/KrishiMitra',
-    demo: '#',
-    favicon: '🌾'
-  },
-  {
-    title: 'MedInSight - Medical RAG System',
-    description: 'A Retrieval-Augmented Generation (RAG) system for medical question-answering. Processes medical PDFs, creates embeddings, and provides accurate answers grounded in retrieved context. Built for Hack-A-Cure hackathon with anti-hallucination measures.',
-    technologies: ['Python', 'FastAPI', 'OpenAI', 'FAISS', 'LangChain', 'GPT-4', 'Docker'],
-    github: 'https://github.com/ARUN-S-15/RAG-HACK-A-CURE',
-    demo: '#',
-    favicon: '🏥'
-  },
-  {
-    title: 'Object Detection and Counting',
-    description: 'Real-time intelligent system for detecting and counting multiple objects using deep learning. Implements pre-trained models like YOLO/SSD/Faster R-CNN for high-accuracy detection in various scenarios.',
-    technologies: ['Python', 'OpenCV', 'YOLO', 'Deep Learning', 'Computer Vision'],
-    github: 'https://github.com/ARUN-S-15',
-    demo: '#',
-    favicon: '🎯'
-  },
-  {
-    title: 'CodSoft Internship Projects',
-    description: 'Collection of Python projects including a Simple Calculator, Password Generator with customizable complexity, and Rock-Paper-Scissors game with score tracking. Demonstrates fundamental programming concepts and problem-solving skills.',
-    technologies: ['Python', 'Random Library', 'Input Validation'],
-    github: 'https://github.com/ARUN-S-15/CODSOFT',
-    demo: '#',
-    favicon: '💻'
-  },
-  {
-    title: 'Learning Management System',
-    description: 'Web-based Learning Management System for educational institutions. Features include course management, student enrollment, assignment tracking, and progress monitoring.',
-    technologies: ['HTML', 'CSS', 'JavaScript', 'PHP', 'MySQL'],
-    github: 'https://github.com/ARUN-S-15/LMS',
-    demo: '#',
-    favicon: '📚'
-  }
-]
+function ProjectCard({ project, index }: { project: ProjectItem; index: number }) {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <motion.article
+      className={`${styles.card} ${styles[`accent_${project.accent}`]}`}
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.45, delay: (index % 2) * 0.08 }}
+    >
+      <div className={styles.cardTop}>
+        <div className={styles.metaRow}>
+          <span className={styles.category}>{project.category}</span>
+          {project.badge && <span className={styles.badge}>{project.badge}</span>}
+        </div>
+
+        <div className={styles.titleBlock}>
+          <div>
+            <h3 className={styles.title}>
+              {project.title}
+              <span className={styles.subtitleSep}> — </span>
+              <span className={styles.subtitle}>{project.subtitle}</span>
+            </h3>
+          </div>
+
+          <div className={styles.linkGroup}>
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.repoBtn}
+                aria-label={`${project.title} GitHub`}
+              >
+                <FaGithub />
+                <span>{project.githubLabel ?? 'GitHub'}</span>
+              </a>
+            )}
+            {project.demoUrl && (
+              <a
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.demoBtn}
+                aria-label={`${project.title} Live Demo`}
+              >
+                <span>Live</span>
+                <LuExternalLink />
+              </a>
+            )}
+          </div>
+        </div>
+
+        <p className={styles.description}>{project.description}</p>
+
+        <div className={styles.problemBox}>
+          <span className={styles.problemLabel}>PROBLEM SOLVED</span>
+          <p className={styles.problemText}>{project.problemSolved}</p>
+        </div>
+      </div>
+
+      {/* System Architecture Pipeline */}
+      <div className={styles.archSection}>
+        <div className={styles.archHeader}>
+          <LuLayers />
+          <span>SYSTEM ARCHITECTURE PIPELINE</span>
+        </div>
+
+        <div className={styles.archPipeline}>
+          {project.architecture.map((node, idx) => (
+            <div key={node.stage} className={styles.archStepWrap}>
+              <div className={styles.archNode}>
+                <span className={styles.archStage}>{node.stage}</span>
+                <strong className={styles.archLabel}>{node.label}</strong>
+                <span className={styles.archDetail}>{node.detail}</span>
+              </div>
+              {idx < project.architecture.length - 1 && (
+                <span className={styles.archArrow} aria-hidden="true">
+                  <LuArrowRight />
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Expandable Implementation Highlights */}
+      <div className={styles.expandSection}>
+        <button
+          type="button"
+          className={styles.expandBtn}
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+        >
+          <span>{expanded ? 'Hide Implementation Highlights' : 'View Implementation Highlights'}</span>
+          <LuChevronDown className={`${styles.chevron} ${expanded ? styles.chevronOpen : ''}`} />
+        </button>
+
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.ul
+              className={styles.highlightsList}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {project.highlights.map((item) => (
+                <li key={item} className={styles.highlightItem}>
+                  <LuCheck className={styles.checkIcon} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Tech Stack */}
+      <div className={styles.stackRow}>
+        {project.stack.map((tech) => (
+          <span key={tech} className={styles.techChip}>
+            {tech}
+          </span>
+        ))}
+      </div>
+    </motion.article>
+  )
+}
 
 export default function Projects() {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(true)
-  const [hoveredCard, setHoveredCard] = useState<number | null>(null)
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [showAll, setShowAll] = useState(false)
 
-  const checkScroll = () => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current
-      setCanScrollLeft(scrollLeft > 0)
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10)
-    }
-  }
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = scrollRef.current.clientWidth * 0.8
-      scrollRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      })
-    }
-  }
-
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>, index: number) => {
-    const card = e.currentTarget
-    const rect = card.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const centerX = rect.width / 2
-    const centerY = rect.height / 2
-    const rotateX = (y - centerY) / 10
-    const rotateY = (centerX - x) / 10
-
-    setMousePosition({ x: rotateY, y: rotateX })
-    setHoveredCard(index)
-  }
-
-  const handleMouseLeave = () => {
-    setHoveredCard(null)
-    setMousePosition({ x: 0, y: 0 })
-  }
+  const featuredProjects = PROJECTS.filter((p) => p.featured)
+  const additionalProjects = PROJECTS.filter((p) => !p.featured)
 
   return (
     <section id="projects" className={styles.projects}>
-      <div className={styles.container}>
+      <div className="container">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          className="section-header"
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.5 }}
         >
-          <h2 className={styles.sectionTitle}>Projects</h2>
-          <div className={styles.titleUnderline}></div>
-          <p className={styles.sectionSubtitle}>Scroll horizontally to explore my work</p>
+          <span className="section-eyebrow">03 / Featured Engineering</span>
+          <h2 className="section-title">Production-Oriented AI Systems</h2>
+          <p className="section-subtitle">
+            Each project pairs AI models—RAG pipelines, LLM orchestration, and YOLOv8 computer vision—with structured backend architecture.
+          </p>
         </motion.div>
-        
-        <div className={styles.carouselWrapper}>
-          {canScrollLeft && (
-            <motion.button
-              className={`${styles.scrollBtn} ${styles.scrollBtnLeft}`}
-              onClick={() => scroll('left')}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+
+        <div className={styles.grid}>
+          {featuredProjects.map((project, index) => (
+            <ProjectCard key={project.id} project={project} index={index} />
+          ))}
+        </div>
+
+        <AnimatePresence initial={false}>
+          {showAll && (
+            <motion.div
+              className={styles.additionalWrap}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              <FaChevronLeft />
-            </motion.button>
-          )}
-          
-          <div 
-            className={styles.projectsScroll} 
-            ref={scrollRef}
-            onScroll={checkScroll}
-          >
-            {projects.map((project, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: 50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true, margin: "-100px" }}
-                className={styles.projectCard}
-                style={{
-                  transform: hoveredCard === index 
-                    ? `perspective(1000px) rotateX(${mousePosition.y}deg) rotateY(${mousePosition.x}deg) scale3d(1.05, 1.05, 1.05)`
-                    : 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
-                  transition: 'transform 0.3s ease-out'
-                }}
-                onMouseMove={(e) => handleMouseMove(e, index)}
-                onMouseLeave={handleMouseLeave}
-                data-cursor="EXPLORE"
-              >
-              <div className={styles.projectHeader}>
-                <div className={styles.projectTitleGroup}>
-                  <motion.span 
-                    className={styles.favicon}
-                    whileHover={{ rotate: 360, scale: 1.2 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    {project.favicon}
-                  </motion.span>
-                  <h3>{project.title}</h3>
-                </div>
-                <div className={styles.projectLinks}>
-                  <motion.a 
-                    href={project.github} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    aria-label="GitHub"
-                    whileHover={{ scale: 1.2, rotate: 360 }}
-                    transition={{ duration: 0.3 }}
-                    data-cursor="GITHUB"
-                  >
-                    <FaGithub />
-                  </motion.a>
-                  <motion.a 
-                    href={project.demo} 
-                    aria-label="Demo"
-                    whileHover={{ scale: 1.2, rotate: 360 }}
-                    transition={{ duration: 0.3 }}
-                    data-cursor="DEMO"
-                  >
-                    <FaExternalLinkAlt />
-                  </motion.a>
-                </div>
+              <div className={styles.additionalHeader}>
+                <LuFolderGit2 />
+                <span>Additional Repository Projects</span>
               </div>
-              
-              <p className={styles.description}>{project.description}</p>
-              
-              {project.publication && (
-                <div className={styles.publication}>
-                  <strong>📄 </strong>{project.publication}
-                </div>
-              )}
-              
-              <div className={styles.technologies}>
-                {project.technologies.map((tech, i) => (
-                  <span key={i} className={styles.techTag}>{tech}</span>
+              <div className={styles.additionalGrid}>
+                {additionalProjects.map((project, index) => (
+                  <ProjectCard key={project.id} project={project} index={index} />
                 ))}
               </div>
-              </motion.div>
-            ))}
-          </div>
-          
-          {canScrollRight && (
-            <motion.button
-              className={`${styles.scrollBtn} ${styles.scrollBtnRight}`}
-              onClick={() => scroll('right')}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <FaChevronRight />
-            </motion.button>
+            </motion.div>
           )}
-        </div>
-        
-        <div className={styles.scrollIndicator}>
-          <span>← Scroll to see more projects →</span>
-        </div>
+        </AnimatePresence>
+
+        {additionalProjects.length > 0 && (
+          <div className={styles.toggleRow}>
+            <button
+              type="button"
+              className={styles.viewAllBtn}
+              onClick={() => setShowAll((prev) => !prev)}
+            >
+              <span>
+                {showAll
+                  ? 'Show Featured Projects Only'
+                  : `View All Projects (+${additionalProjects.length} More)`}
+              </span>
+              <LuChevronDown className={`${styles.chevron} ${showAll ? styles.chevronOpen : ''}`} />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )

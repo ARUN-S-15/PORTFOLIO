@@ -1,235 +1,122 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import Image from 'next/image'
-import { FaGithub, FaLinkedin, FaEnvelope, FaPhone } from 'react-icons/fa'
-import { useState, useEffect } from 'react'
-import MagneticEffect from './MagneticEffect'
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { FaGithub, FaLinkedin } from 'react-icons/fa'
+import { SiLeetcode } from 'react-icons/si'
+import { LuArrowRight, LuDownload, LuSparkles } from 'react-icons/lu'
+import { HERO_COPY, HERO_ROLES, SITE_CONFIG } from '@/data/portfolio'
+import NeuralOrbitalVisual from './NeuralOrbitalVisual'
 import styles from './Hero.module.css'
 
-const roles = [
-  'AI Engineer',
-  'Full-Stack Developer',
-  'Machine Learning Engineer',
-  'Problem Solver',
-  'Tech Enthusiast'
-]
-
 export default function Hero() {
-  const [currentRole, setCurrentRole] = useState('')
   const [roleIndex, setRoleIndex] = useState(0)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [typingSpeed, setTypingSpeed] = useState(150)
 
   useEffect(() => {
-    const handleTyping = () => {
-      const fullRole = roles[roleIndex]
-      
-      if (!isDeleting) {
-        setCurrentRole(fullRole.substring(0, currentRole.length + 1))
-        setTypingSpeed(150)
-        
-        if (currentRole === fullRole) {
-          setTimeout(() => setIsDeleting(true), 2000)
-        }
-      } else {
-        setCurrentRole(fullRole.substring(0, currentRole.length - 1))
-        setTypingSpeed(100)
-        
-        if (currentRole === '') {
-          setIsDeleting(false)
-          setRoleIndex((prev) => (prev + 1) % roles.length)
-        }
-      }
-    }
-
-    const timer = setTimeout(handleTyping, typingSpeed)
-    return () => clearTimeout(timer)
-  }, [currentRole, isDeleting, roleIndex, typingSpeed])
+    const interval = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % HERO_ROLES.length)
+    }, 2800)
+    return () => clearInterval(interval)
+  }, [])
 
   return (
-    <section className={styles.hero}>
-      <div className={styles.container}>
+    <section id="home" className={styles.hero}>
+      <div className={`container ${styles.grid}`}>
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
           className={styles.content}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className={styles.greetingWrapper}
-          >
-            <span className={styles.greeting}>Hi there! 👋</span>
-          </motion.div>
-          
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className={styles.name}
-          >
-            I'm <span className={styles.highlight}>Arun S</span>
-          </motion.h1>
-          
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className={styles.tagline}
-          >
-            <span className={styles.typingText}>
-              {currentRole}
-              <span className={styles.cursor}>|</span>
+          <div className={styles.topRow}>
+            <span className={styles.availabilityPill}>
+              <span className={styles.pulseDot} aria-hidden="true" />
+              {SITE_CONFIG.availability}
             </span>
-          </motion.h2>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
-            className={styles.description}
-          >
-            Turning ideas into code and data into intelligence.
-          </motion.p>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1 }}
-            className={styles.ctaButtons}
-          >
-            <MagneticEffect strength={0.4}>
-              <motion.a 
-                href="#projects" 
-                className={styles.primaryBtn}
-                whileHover={{ scale: 1.05, boxShadow: "0 10px 30px rgba(59, 130, 246, 0.6)" }}
-                whileTap={{ scale: 0.95 }}
-                data-cursor="VIEW"
-              >
-                View My Work
-              </motion.a>
-            </MagneticEffect>
-            <MagneticEffect strength={0.4}>
-              <motion.a 
-                href="#contact" 
-                className={styles.secondaryBtn}
-                whileHover={{ scale: 1.05, borderColor: "#8b5cf6" }}
-                whileTap={{ scale: 0.95 }}
-                data-cursor="CONTACT"
-              >
-                Contact Me
-              </motion.a>
-            </MagneticEffect>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.1 }}
-            className={styles.socialLinks}
-          >
-            <motion.a
-              href="https://github.com/ARUN-S-15"
+          </div>
+
+          <div className={styles.identityLine}>
+            <span className={styles.nameBadge}>{SITE_CONFIG.name}</span>
+            <span className={styles.separator} aria-hidden="true">/</span>
+            <div className={styles.roleRotator} aria-live="polite">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={HERO_ROLES[roleIndex]}
+                  className={styles.animatedRole}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <LuSparkles className={styles.roleIcon} />
+                  {HERO_ROLES[roleIndex]}
+                </motion.span>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          <h1 className={styles.heading}>
+            Building <span className={styles.gradientText}>Intelligent Systems</span> with AI.
+          </h1>
+
+          <p className={styles.intro}>{HERO_COPY.intro}</p>
+
+          <div className={styles.ctaGroup}>
+            <a href="#projects" className={styles.primaryBtn}>
+              <span>Explore My Projects</span>
+              <LuArrowRight className={styles.btnArrow} />
+            </a>
+
+            <a
+              href={SITE_CONFIG.resumePath}
+              download={SITE_CONFIG.resumeDownloadName}
+              className={styles.secondaryBtn}
+            >
+              <LuDownload />
+              <span>Download Resume</span>
+            </a>
+          </div>
+
+          <div className={styles.secondaryLinks} aria-label="Developer profiles">
+            <a
+              href={SITE_CONFIG.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub"
-              className={styles.socialIcon}
-              whileHover={{ scale: 1.2, y: -5 }}
-              whileTap={{ scale: 0.9 }}
-              data-cursor="GITHUB"
+              className={styles.profileLink}
             >
               <FaGithub />
-            </motion.a>
-            <motion.a
-              href="https://linkedin.com/in/arun-s-17076a33a"
+              <span>GitHub</span>
+            </a>
+            <span className={styles.linkDivider} aria-hidden="true">|</span>
+            <a
+              href={SITE_CONFIG.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className={styles.socialIcon}
-              whileHover={{ scale: 1.2, y: -5 }}
-              whileTap={{ scale: 0.9 }}
-              data-cursor="LINKEDIN"
+              className={styles.profileLink}
             >
               <FaLinkedin />
-            </motion.a>
-            <motion.a
-              href="mailto:arunsubramaniyan323@gmail.com"
-              aria-label="Email"
-              className={styles.socialIcon}
-              whileHover={{ scale: 1.2, y: -5 }}
-              whileTap={{ scale: 0.9 }}
-              data-cursor="EMAIL"
+              <span>LinkedIn</span>
+            </a>
+            <span className={styles.linkDivider} aria-hidden="true">|</span>
+            <a
+              href={SITE_CONFIG.leetcodeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.profileLink}
             >
-              <FaEnvelope />
-            </motion.a>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.2 }}
-            className={styles.stats}
-          >
-            <motion.div 
-              className={styles.statItem}
-              whileHover={{ scale: 1.1, y: -5 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              <span className={styles.statNumber}>10+</span>
-              <span className={styles.statLabel}>Projects</span>
-            </motion.div>
-            <div className={styles.statDivider}></div>
-            <motion.div 
-              className={styles.statItem}
-              whileHover={{ scale: 1.1, y: -5 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              <span className={styles.statNumber}>5+</span>
-              <span className={styles.statLabel}>Technologies</span>
-            </motion.div>
-            <div className={styles.statDivider}></div>
-            <motion.div 
-              className={styles.statItem}
-              whileHover={{ scale: 1.1, y: -5 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              <span className={styles.statNumber}>1</span>
-              <span className={styles.statLabel}>Publication</span>
-            </motion.div>
-          </motion.div>
+              <SiLeetcode />
+              <span>LeetCode</span>
+            </a>
+          </div>
         </motion.div>
-        
+
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
+          className={styles.visualCol}
+          initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className={styles.imageContainer}
+          transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
         >
-          <motion.div 
-            className={styles.avatarCircle}
-            animate={{ 
-              y: [0, -20, 0],
-              rotate: [0, 5, -5, 0]
-            }}
-            transition={{ 
-              duration: 4, 
-              repeat: Infinity, 
-              ease: "easeInOut" 
-            }}
-          >
-            <Image
-              src="/profile.png"
-              alt="Arun S"
-              width={300}
-              height={300}
-              className={styles.avatarImage}
-              priority
-            />
-          </motion.div>
-          <div className={styles.glowEffect}></div>
+          <NeuralOrbitalVisual />
         </motion.div>
       </div>
     </section>
